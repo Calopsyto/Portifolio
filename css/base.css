@@ -1,0 +1,459 @@
+/* ═══════════════════════════════════════════════════════════
+   BASE — reset, acessibilidade, wallpaper e modos de exibição
+   ═══════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--bar-h) + 1.25rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.js body.is-booting,
+body.os-mode {
+  overflow: hidden;
+}
+
+body.os-mode {
+  height: 100vh;
+  height: 100svh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.os-window :focus-visible,
+.game-board :focus-visible {
+  --focus-ring: #5840a4;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 1200;
+  padding: 0.75rem 1rem;
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transform: translateY(-180%);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.lead {
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+  line-height: 1.45;
+}
+
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.requires-js {
+  display: none;
+}
+
+.js .requires-js {
+  display: revert;
+}
+
+.reading-only {
+  display: inline;
+}
+
+.os-only {
+  display: none;
+}
+
+.os-mode .reading-only {
+  display: none;
+}
+
+.os-mode .os-only {
+  display: inline;
+}
+
+/* ── Wallpaper ────────────────────────────────────────────── */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wallpaper);
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(185, 167, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(185, 167, 255, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+#field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wallpaper-shape {
+  position: absolute;
+  border: 2px solid rgba(185, 167, 255, 0.12);
+  transform: rotate(18deg);
+}
+
+.shape-a {
+  top: 13%;
+  right: -8rem;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 38% 62% 54% 46%;
+  animation: wallpaper-turn 34s linear infinite;
+}
+
+.shape-b {
+  bottom: -7rem;
+  left: -5rem;
+  width: 18rem;
+  height: 18rem;
+  border-color: rgba(200, 255, 90, 0.09);
+  border-radius: 45%;
+  animation: wallpaper-turn 28s linear infinite reverse;
+}
+
+.wallpaper-label {
+  position: absolute;
+  right: 1rem;
+  bottom: 7.5rem;
+  color: rgba(187, 181, 196, 0.38);
+  writing-mode: vertical-rl;
+}
+
+@keyframes wallpaper-turn {
+  to { transform: rotate(378deg); }
+}
+
+/* ── Estrutura padrão: leitura e fallback sem JS ───────────── */
+.desktop {
+  position: relative;
+  z-index: var(--z-main);
+  padding: calc(var(--bar-h) + 2.5rem) 0 3rem;
+}
+
+.windows {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.desktop-icons,
+.dock {
+  display: none !important;
+}
+
+.reading-footer {
+  position: relative;
+  z-index: var(--z-main);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 2rem;
+  width: min(1120px, calc(100% - var(--gutter) * 2));
+  margin: 0 auto;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--dark-line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.reading-footer a {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.os-mode .reading-footer {
+  display: none;
+}
+
+/* ── Estrutura aprimorada: desktop OS ──────────────────────── */
+.os-mode .desktop {
+  position: fixed;
+  inset: var(--bar-h) 0 var(--dock-space);
+  padding: 0;
+  overflow: hidden;
+}
+
+.os-mode .windows {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.os-mode .desktop-icons {
+  position: absolute;
+  inset: 1rem auto auto 1rem;
+  z-index: 2;
+  display: grid !important;
+  grid-template-columns: repeat(2, 88px);
+  gap: 0.85rem 0.55rem;
+}
+
+.os-mode .dock {
+  display: flex !important;
+}
+
+/* ── Boot ─────────────────────────────────────────────────── */
+.boot {
+  display: none;
+}
+
+.js .boot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.js .boot.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+}
+
+.boot-mark {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--lime);
+  box-shadow: 7px 7px 0 var(--lavender);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 2.3rem;
+  font-weight: 900;
+  animation: boot-arrive 0.6s var(--ease-spring) both;
+}
+
+.boot-mark span {
+  animation: cursor-blink 0.8s steps(1) infinite;
+}
+
+.boot-name {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.boot-log {
+  color: var(--muted);
+  text-transform: none;
+}
+
+.boot-line {
+  width: 180px;
+  height: 4px;
+  overflow: hidden;
+  background: var(--bg-raised);
+}
+
+.boot-line i {
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: var(--lime);
+  animation: boot-line 0.75s var(--ease-snap) both;
+}
+
+@keyframes boot-arrive {
+  from { opacity: 0; transform: translateY(20px) rotate(-8deg) scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes boot-line {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(230%); }
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+
+/* ── Reveals apenas no modo leitura ────────────────────────── */
+.js .reading-mode [data-reveal] {
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity 0.65s var(--ease-out), translate 0.75s var(--ease-snap);
+}
+
+.js .reading-mode [data-reveal].is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--panel-2);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid var(--panel-2);
+  border-radius: 8px;
+  background: var(--ink-muted);
+}
+
+/* ── Movimento reduzido: sistema ou escolha explícita ─────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+html.motion-reduced {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html.motion-reduced *,
+html.motion-reduced *::before,
+html.motion-reduced *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+html.motion-reduced [data-reveal] {
+  opacity: 1 !important;
+  translate: 0 0 !important;
+}
+
+@media (max-width: 760px) {
+  .wallpaper-label { display: none; }
+
+  .os-mode .desktop-icons {
+    inset: 1.5rem 1rem auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 0.5rem;
+  }
+
+  .reading-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

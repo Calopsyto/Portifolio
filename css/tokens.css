@@ -1,0 +1,87 @@
+/* ═══════════════════════════════════════════════════════════
+   ENZOL.OS — design tokens
+   Retro-digital tátil, sem dependências e sem efeitos obrigatórios.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* Wallpaper e texto global */
+  --bg: #111015;
+  --bg-soft: #1a1720;
+  --bg-raised: #24202c;
+  --text: #f5f3ea;
+  --muted: #bbb5c4;
+  --faint: #918a9d;
+  --dark-line: #403849;
+
+  /* Janelas claras */
+  --panel: #f5f3ea;
+  --panel-2: #e8e4d9;
+  --panel-3: #d8d3c7;
+  --ink: #17151b;
+  --ink-muted: #5e5964;
+  --ink-faint: #6e6873;
+
+  /* Acentos */
+  --lime: #c8ff5a;
+  --lavender: #b9a7ff;
+  --coral: #ff8066;
+  --cyan: #65e6e2;
+  --white: #fffef8;
+  --accent: var(--lime);
+  --window-accent: var(--lime);
+  --focus-ring: var(--cyan);
+
+  /* Forma */
+  --line: 2px solid var(--ink);
+  --radius-sm: 7px;
+  --radius: 13px;
+  --radius-lg: 20px;
+  --shadow: 7px 7px 0 #050407;
+  --shadow-small: 4px 4px 0 var(--ink);
+
+  /* Tipografia */
+  --font-display: 'Unbounded', 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --fs-hero: clamp(2.65rem, 6.6vw, 5.8rem);
+  --fs-section: clamp(2rem, 5.2vw, 4.5rem);
+  --fs-contact: clamp(2.55rem, 7.2vw, 6.2rem);
+
+  /* Ritmo */
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --section-gap: clamp(2rem, 5vw, 4rem);
+  --bar-h: 60px;
+  --dock-space: 102px;
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.2, 1.35, 0.4, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Camadas */
+  --z-wallpaper: 0;
+  --z-main: 10;
+  --z-window: 30;
+  --z-dock: 500;
+  --z-system: 600;
+  --z-toast: 800;
+  --z-boot: 1000;
+}
+
+.app-lime { --app-color: var(--lime); --window-accent: var(--lime); }
+.app-lavender { --app-color: var(--lavender); --window-accent: var(--lavender); }
+.app-coral { --app-color: var(--coral); --window-accent: var(--coral); }
+.app-cyan { --app-color: var(--cyan); --window-accent: var(--cyan); }
+
+@media (max-width: 900px) {
+  :root { --bar-h: 56px; --dock-space: 82px; }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --fs-hero: clamp(2.45rem, 12vw, 4.4rem);
+    --fs-section: clamp(1.85rem, 9vw, 3.25rem);
+    --fs-contact: clamp(2.4rem, 13vw, 4.6rem);
+    --shadow: 4px 4px 0 #050407;
+  }
+}

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arthur Enzol — ENZOL.OS</title>
+  <meta name="description" content="Portfólio experimental de Arthur Enzol: backend, APIs, automação, IA e web em um desktop interativo. Explore projetos, conheça sua stack e jogue Bug Bash.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111015">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Arthur Enzol — ENZOL.OS">
+  <meta property="og:description" content="Um portfólio em formato de sistema operacional: arraste janelas, explore projetos e capture bugs no arcade.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23C8FF5A'/%3E%3Crect%20x='12'%20y='15'%20width='40'%20height='34'%20rx='12'%20fill='%2317151B'/%3E%3Ccircle%20cx='25'%20cy='30'%20r='4'%20fill='%2365E6E2'/%3E%3Ccircle%20cx='39'%20cy='30'%20r='4'%20fill='%2365E6E2'/%3E%3Cpath%20d='M25%2040Q32%2045%2039%2040'%20stroke='%23F5F3EA'%20stroke-width='3'%20fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <script>
+    // O HTML nasce no modo leitura. O JS aprimora para o modo OS.
+    document.documentElement.classList.add('js');
+    window.__enzolSafety = setTimeout(function () {
+      if (window.__appBooted) return;
+      document.documentElement.classList.remove('js');
+      document.body.classList.remove('is-booting', 'os-mode', 'no-scroll');
+      document.body.classList.add('reading-mode');
+      document.querySelectorAll('[data-window]').forEach(function (el) {
+        el.hidden = false;
+        el.inert = false;
+        el.removeAttribute('aria-hidden');
+      });
+      var boot = document.getElementById('boot');
+      if (boot) boot.hidden = true;
+    }, 5000);
+  </script>
+</head>
+<body class="is-booting reading-mode">
+  <a class="skip-link" href="#inicio">Pular para o conteúdo</a>
+
+  <!-- Sprite de ícones vetoriais locais -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-hello" viewBox="0 0 32 32">
+      <path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.8 6.8l3.5 3.5M21.7 21.7l3.5 3.5M25.2 6.8l-3.5 3.5M10.3 21.7l-3.5 3.5"/>
+      <rect x="11" y="11" width="10" height="10" rx="2"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 32 32">
+      <circle cx="16" cy="11" r="6"/><path d="M5 28c.8-6 4.8-9 11-9s10.2 3 11 9"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 32 32">
+      <path d="M3 8h10l3 4h13v15H3z"/><path d="M3 12h26M8 18h16"/>
+    </symbol>
+    <symbol id="i-stack" viewBox="0 0 32 32">
+      <path d="m16 3 13 7-13 7L3 10zM3 16l13 7 13-7M3 22l13 7 13-7"/>
+    </symbol>
+    <symbol id="i-bug" viewBox="0 0 32 32">
+      <rect x="9" y="9" width="14" height="17" rx="7"/><path d="M12 9V6a4 4 0 0 1 8 0v3M9 14H4M9 20H4M23 14h5M23 20h5M6 9l4 3M26 9l-4 3M6 26l4-4M26 26l-4-4M16 13v9"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 32 32">
+      <rect x="3" y="6" width="26" height="20" rx="2"/><path d="m4 8 12 10L28 8M4 24l8-8M28 24l-8-8"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 32 32">
+      <path d="M4 5h10a4 4 0 0 1 4 4v18a4 4 0 0 0-4-4H4zM28 5H18v22a4 4 0 0 1 4-4h6z"/>
+    </symbol>
+    <symbol id="i-motion" viewBox="0 0 32 32">
+      <path d="M4 16h5l3-8 5 16 3-8h8"/>
+    </symbol>
+  </svg>
+
+  <!-- Abertura curta e não essencial -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-card">
+      <span class="boot-mark">E<span>_</span></span>
+      <p class="boot-name">ENZOL.OS</p>
+      <p class="boot-log mono">preparando o desktop…</p>
+      <span class="boot-line"><i></i></span>
+    </div>
+  </div>
+
+  <div class="wallpaper" aria-hidden="true">
+    <canvas id="field"></canvas>
+    <span class="wallpaper-shape shape-a"></span>
+    <span class="wallpaper-shape shape-b"></span>
+    <span class="wallpaper-label mono">BUILD / BREAK / PLAY / REPEAT</span>
+  </div>
+
+  <!-- Barra do sistema -->
+  <header class="system-bar" id="systemBar">
+    <a class="system-brand" href="#inicio" data-open="inicio" aria-label="ENZOL.OS — início">
+      <span class="brand-pixel">E_</span><span>ENZOL.OS</span>
+    </a>
+
+    <nav class="reading-nav" aria-label="Navegação principal">
+      <a href="#sobre">Sobre</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#stack">Stack</a>
+      <a href="#arcade">Arcade</a>
+      <a href="#contato">Contato</a>
+    </nav>
+
+    <div class="system-actions">
+      <time class="system-clock mono" id="clock" aria-label="Hora local">--:--</time>
+      <button class="system-control requires-js" id="motionToggle" type="button" aria-pressed="false">
+        <svg aria-hidden="true"><use href="#i-motion"></use></svg>
+        <span class="control-label">Movimento</span>
+      </button>
+      <button class="system-control view-toggle requires-js" id="viewToggle" type="button">
+        <svg aria-hidden="true"><use href="#i-book"></use></svg>
+        <span id="viewToggleLabel">Modo leitura</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="desktop" id="main">
+    <!-- Ícones do desktop; viram navegação apenas no modo OS -->
+    <nav class="desktop-icons requires-js" aria-label="Aplicativos do desktop">
+      <a class="desktop-icon app-lime" href="#inicio" data-open="inicio">
+        <span class="desktop-icon-art"><svg aria-hidden="true"><use href="#i-hello"></use></svg></span>
+        <span>hello.exe</span>
+      </a>
+      <a class="desktop-icon app-lavender" href="#sobre" data-open="sobre">
+        <span class="desktop-icon-art"><svg aria-hidden="true"><use href="#i-user"></use></svg></span>
+        <span>sobre.txt</span>
+      </a>
+      <a class="desktop-icon app-cyan" href="#projetos" data-open="projetos">
+        <span class="desktop-icon-art"><svg aria-hidden="true"><use href="#i-folder"></use></svg></span>
+        <span>projetos/</span>
+      </a>
+      <a class="desktop-icon app-coral" href="#stack" data-open="stack">
+        <span class="desktop-icon-art"><svg aria-hidden="true"><use href="#i-stack"></use></svg></span>
+        <span>stack.config</span>
+      </a>
+      <a class="desktop-icon app-lime" href="#arcade" data-open="arcade">
+        <span class="desktop-icon-art"><svg aria-hidden="true"><use href="#i-bug"></use></svg></span>
+        <span>bug-bash.exe</span>
+      </a>
+      <a class="desktop-icon app-lavender" href="#contato" data-open="contato">
+        <span class="desktop-icon-art"><svg aria-hidden="true"><use href="#i-mail"></use></svg></span>
+        <span>contato.mail</span>
+      </a>
+    </nav>
+
+    <div class="windows" id="windows">
+      <!-- ═══════════ BOAS-VINDAS ═══════════ -->
+      <section class="os-window welcome-window app-lime" id="inicio" data-window="inicio" aria-labelledby="welcomeTitle" tabindex="-1">
+        <header class="window-bar" data-drag-handle>
+          <div class="window-controls" aria-label="Controles da janela">
+            <button type="button" data-action="minimize" aria-label="Minimizar hello.exe">−</button>
+            <button type="button" data-action="maximize" aria-label="Maximizar hello.exe" aria-pressed="false">□</button>
+            <button type="button" data-action="close" aria-label="Fechar hello.exe">×</button>
+          </div>
+          <p class="window-title mono">hello.exe</p>
+          <span class="window-meta mono">v2026</span>
+        </header>
+        <div class="window-body welcome-body">
+          <div class="welcome-copy">
+            <p class="eyebrow mono">// DESENVOLVEDOR · BACKEND · APIS · AUTOMAÇÃO · IA</p>
+            <h1 class="welcome-title" id="welcomeTitle" aria-label="Arthur Enzol">
+              <span class="title-line" data-split>ARTHUR</span>
+              <span class="title-line title-indent" data-split>ENZOL</span>
+            </h1>
+            <p class="welcome-lead">Desenvolvedor focado em criar soluções digitais.</p>
+            <p class="welcome-sub">Do servidor à interface — eu construo os dois lados da experiência. Aqui, você pode explorar tudo do seu jeito.</p>
+            <div class="button-row">
+              <a class="os-button os-button-primary" href="#projetos" data-open="projetos">
+                Explorar projetos <span aria-hidden="true">↗</span>
+              </a>
+              <a class="os-button" href="#contato" data-open="contato">Contato</a>
+            </div>
+            <p class="desktop-hint mono"><span class="os-only">DICA: arraste uma janela ou clique no Buggy.</span><span class="reading-only">HTML · CSS · JAVASCRIPT — ZERO DEPENDÊNCIAS</span></p>
+          </div>
+
+          <div class="mascot-stage">
+            <p class="mascot-speech" id="buggySpeech" role="status">oi! eu cuido dos pixels.</p>
+            <button class="mascot-button" id="buggyButton" type="button" aria-label="Cumprimentar Buggy, o mascote">
+              <svg class="buggy" viewBox="0 0 240 230" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <g class="buggy-root">
+                  <g class="buggy-shadow"><ellipse cx="120" cy="207" rx="65" ry="10"/></g>
+                  <g class="buggy-antenna">
+                    <path d="M105 66 91 37 76 30"/><circle cx="73" cy="28" r="8"/>
+                    <path d="m139 66 12-26 15-6"/><circle cx="170" cy="32" r="7"/>
+                  </g>
+                  <g class="buggy-legs">
+                    <path d="M62 127 37 119 25 103M60 151l-27 4-12 15M70 174l-19 14-4 13"/>
+                    <path d="m178 127 25-8 12-16M180 151l27 4 12 15M170 174l19 14 4 13"/>
+                  </g>
+                  <g class="buggy-arm-left"><path d="M62 107 40 91 32 72"/><circle cx="30" cy="67" r="9"/></g>
+                  <g class="buggy-arm-right"><path d="m179 109 22-20 2-24"/><circle cx="203" cy="58" r="9"/></g>
+                  <rect class="buggy-body" x="55" y="61" width="130" height="126" rx="48"/>
+                  <path class="buggy-belly" d="M82 163q38 24 76 0"/>
+                  <rect class="buggy-face" x="73" y="82" width="94" height="66" rx="25"/>
+                  <g class="buggy-eyes">
+                    <g class="buggy-eye"><rect x="91" y="99" width="17" height="22" rx="8"/><circle class="buggy-pupil" cx="99" cy="109" r="4"/></g>
+                    <g class="buggy-eye"><rect x="132" y="99" width="17" height="22" rx="8"/><circle class="buggy-pupil" cx="140" cy="109" r="4"/></g>
+                  </g>
+                  <path class="buggy-mouth" d="M105 132q15 12 30 0"/>
+                  <circle class="buggy-cheek" cx="84" cy="132" r="5"/><circle class="buggy-cheek" cx="156" cy="132" r="5"/>
+                  <rect class="buggy-badge" x="103" y="164" width="34" height="12" rx="6"/>
+                </g>
+              </svg>
+            </button>
+            <p class="mascot-name mono">BUGGY // MASCOTE LOCAL</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ SOBRE ═══════════ -->
+      <section class="os-window about-window app-lavender" id="sobre" data-window="sobre" aria-labelledby="aboutTitle" tabindex="-1">
+        <header class="window-bar" data-drag-handle>
+          <div class="window-controls" aria-label="Controles da janela">
+            <button type="button" data-action="minimize" aria-label="Minimizar sobre.txt">−</button>
+            <button type="button" data-action="maximize" aria-label="Maximizar sobre.txt" aria-pressed="false">□</button>
+            <button type="button" data-action="close" aria-label="Fechar sobre.txt">×</button>
+          </div>
+          <p class="window-title mono">sobre.txt</p><span class="window-meta mono">01</span>
+        </header>
+        <div class="window-body">
+          <header class="section-heading">
+            <p class="eyebrow mono">QUEM CONSTRÓI</p>
+            <h2 id="aboutTitle">SOBRE MIM<span>_</span></h2>
+            <p>Curiosidade por dentro. Engenharia por fora.</p>
+          </header>
+          <div class="about-grid">
+            <div class="about-copy">
+              <p class="lead">Eu sou o Arthur — desenvolvedor que gosta de construir <strong>de ponta a ponta</strong>: da lógica que roda no servidor até a interface que as pessoas tocam.</p>
+              <p>Vim para o software pela curiosidade de entender como as coisas funcionam por dentro — e fiquei pela satisfação de fazê-las funcionar bem. Hoje projeto <strong>backends e APIs</strong>, automatizo o que se repete e exploro <strong>inteligência artificial</strong> aplicada a problemas reais.</p>
+              <blockquote>Este site é o meu argumento: cada interação aqui foi escrita à mão, sem frameworks — só engenharia.</blockquote>
+            </div>
+            <aside class="spec-card" aria-label="Ficha técnica">
+              <p class="mono">FICHA TÉCNICA</p>
+              <dl class="mono">
+                <div><dt>FOCO</dt><dd>software de ponta a ponta</dd></div>
+                <div><dt>STACK BASE</dt><dd>Python · Java</dd></div>
+                <div><dt>INTERESSES</dt><dd>IA · automação · hardware</dd></div>
+                <div><dt>STATUS</dt><dd>sempre construindo</dd></div>
+              </dl>
+            </aside>
+          </div>
+          <ul class="focus-list">
+            <li><span class="mono">/01</span><h3>Desenvolvimento de software</h3><p>Arquitetura, código limpo e sistemas que duram.</p></li>
+            <li><span class="mono">/02</span><h3>Python & Java</h3><p>Do script rápido ao serviço estruturado.</p></li>
+            <li><span class="mono">/03</span><h3>Backend & APIs</h3><p>Regras, dados e integrações que fazem tudo funcionar.</p></li>
+            <li><span class="mono">/04</span><h3>Desenvolvimento web</h3><p>Interfaces vivas, responsivas e atentas aos detalhes.</p></li>
+            <li><span class="mono">/05</span><h3>Automação & IA</h3><p>Processos repetíveis e inteligência aplicada a problemas reais.</p></li>
+            <li><span class="mono">/06</span><h3>Hardware & tecnologia</h3><p>Circuitos, dispositivos e o mundo físico além da tela.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ═══════════ PROJETOS ═══════════ -->
+      <section class="os-window projects-window app-cyan" id="projetos" data-window="projetos" aria-labelledby="projectsTitle" tabindex="-1">
+        <header class="window-bar" data-drag-handle>
+          <div class="window-controls" aria-label="Controles da janela">
+            <button type="button" data-action="minimize" aria-label="Minimizar projetos">−</button>
+            <button type="button" data-action="maximize" aria-label="Maximizar projetos" aria-pressed="false">□</button>
+            <button type="button" data-action="close" aria-label="Fechar projetos">×</button>
+          </div>
+          <p class="window-title mono">projetos/</p><span class="window-meta mono">04 ITENS</span>
+        </header>
+        <div class="window-body">
+          <header class="section-heading section-heading-row">
+            <div><p class="eyebrow mono">TRABALHOS SELECIONADOS</p><h2 id="projectsTitle">PROJETOS<span>_</span></h2></div>
+            <p>Selecione um item para abrir os detalhes.</p>
+          </header>
+          <div class="projects-layout">
+            <ul class="project-list" aria-label="Lista de projetos">
+              <li><button class="project-row is-active" type="button" data-project="smart-room-os" aria-pressed="true"><span class="mono">01</span><strong>Smart Room OS</strong><small>Automação & hardware</small><i aria-hidden="true">↗</i></button></li>
+              <li><button class="project-row" type="button" data-project="soia-cli" aria-pressed="false"><span class="mono">02</span><strong>SOIA CLI</strong><small>Linha de comando</small><i aria-hidden="true">↗</i></button></li>
+              <li><button class="project-row" type="button" data-project="locallead-ai" aria-pressed="false"><span class="mono">03</span><strong>LocalLead AI</strong><small>IA aplicada</small><i aria-hidden="true">↗</i></button></li>
+              <li><button class="project-row" type="button" data-project="dashboards-web" aria-pressed="false"><span class="mono">04</span><strong>Dashboards & Web Apps</strong><small>Produto digital</small><i aria-hidden="true">↗</i></button></li>
+            </ul>
+            <article class="project-detail" id="projectDetail" aria-labelledby="projectName">
+              <div class="project-visual" id="projectVisual" aria-hidden="true"></div>
+              <div class="project-detail-copy">
+                <p class="project-index mono" id="projectIndex">01 / 04</p>
+                <h3 id="projectName">Smart Room OS</h3>
+                <p class="project-tag mono" id="projectTag">Automação & hardware</p>
+                <div class="project-description" id="projectDescription"></div>
+                <ul class="chips" id="projectStack" aria-label="Tecnologias do projeto"></ul>
+                <div class="project-links" id="projectLinks"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ STACK ═══════════ -->
+      <section class="os-window stack-window app-coral" id="stack" data-window="stack" aria-labelledby="stackTitle" tabindex="-1">
+        <header class="window-bar" data-drag-handle>
+          <div class="window-controls" aria-label="Controles da janela">
+            <button type="button" data-action="minimize" aria-label="Minimizar stack.config">−</button>
+            <button type="button" data-action="maximize" aria-label="Maximizar stack.config" aria-pressed="false">□</button>
+            <button type="button" data-action="close" aria-label="Fechar stack.config">×</button>
+          </div>
+          <p class="window-title mono">stack.config</p><span class="window-meta mono">03</span>
+        </header>
+        <div class="window-body">
+          <header class="section-heading">
+            <p class="eyebrow mono">FERRAMENTAS DO OFÍCIO</p>
+            <h2 id="stackTitle">STACK<span>_</span></h2>
+            <p>A stack muda; a fundação permanece.</p>
+          </header>
+          <div class="stack-grid">
+            <article class="stack-card stack-wide" data-tilt><p class="mono">A / LINGUAGENS</p><h3>As fundações.</h3><p>Escolhidas pelo problema, não pela moda.</p><ul class="chips"><li>Python</li><li>Java</li><li>JavaScript</li><li>SQL</li><li>HTML</li><li>CSS</li></ul></article>
+            <article class="stack-card" data-tilt><p class="mono">B / BACKEND</p><h3>Onde a lógica mora.</h3><ul class="chips"><li>APIs REST</li><li>Bancos de dados</li><li>Integrações</li><li>Arquitetura de serviços</li></ul></article>
+            <article class="stack-card" data-tilt><p class="mono">C / WEB</p><h3>A superfície que as pessoas tocam.</h3><ul class="chips"><li>Interfaces responsivas</li><li>Animação & interação</li><li>Acessibilidade</li><li>Performance</li></ul></article>
+            <article class="stack-card" data-tilt><p class="mono">D / IA & AUTOMAÇÃO</p><h3>Código que trabalha por você.</h3><ul class="chips"><li>Automação de fluxos</li><li>IA aplicada</li><li>Processamento de dados</li><li>Scripts & pipelines</li></ul></article>
+            <article class="stack-card" data-tilt><p class="mono">E / HARDWARE</p><h3>Do digital para o físico.</h3><ul class="chips"><li>Eletrônica</li><li>Sensores & dispositivos</li><li>Integração físico-digital</li><li>Prototipagem</li></ul></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ ARCADE ═══════════ -->
+      <section class="os-window arcade-window app-lime" id="arcade" data-window="arcade" aria-labelledby="arcadeTitle" tabindex="-1">
+        <header class="window-bar" data-drag-handle>
+          <div class="window-controls" aria-label="Controles da janela">
+            <button type="button" data-action="minimize" aria-label="Minimizar Bug Bash">−</button>
+            <button type="button" data-action="maximize" aria-label="Maximizar Bug Bash" aria-pressed="false">□</button>
+            <button type="button" data-action="close" aria-label="Fechar Bug Bash">×</button>
+          </div>
+          <p class="window-title mono">bug-bash.exe</p><span class="window-meta mono">LOCAL</span>
+        </header>
+        <div class="window-body">
+          <header class="section-heading section-heading-row">
+            <div><p class="eyebrow mono">INTERVALO AUTORIZADO</p><h2 id="arcadeTitle">BUG BASH<span>_</span></h2></div>
+            <p>30 segundos. Um bug por vez. Zero downloads.</p>
+          </header>
+          <div class="game-shell" id="bugBash">
+            <div class="game-hud mono" aria-label="Placar">
+              <p>SCORE <strong id="gameScore">00</strong></p>
+              <p>TEMPO <strong id="gameTime">30</strong></p>
+              <p>RECORDE <strong id="gameBest">00</strong></p>
+            </div>
+            <div class="game-board" id="gameBoard" role="group" aria-label="Área do jogo Bug Bash">
+              <div class="game-intro" id="gameIntro">
+                <svg aria-hidden="true"><use href="#i-bug"></use></svg>
+                <h3 id="gameIntroTitle">Pronto para caçar?</h3>
+                <p id="gameIntroText">Clique, toque ou pressione Enter no bug. Ele fica mais rápido a cada acerto.</p>
+                <button class="os-button os-button-primary" id="gameStart" type="button">Iniciar jogo</button>
+              </div>
+              <button class="game-bug" id="gameBug" type="button" aria-label="Capturar bug" hidden>
+                <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 17V9l-7-5M39 17V9l7-5M18 25H7M17 37H5M46 25h11M47 37h12M21 47l-8 9M43 47l8 9"/><rect x="17" y="16" width="30" height="36" rx="14"/><path d="M32 26v18M24 29h4M36 29h4"/></svg>
+              </button>
+              <div class="game-paused" id="gamePaused" hidden><strong>PAUSADO</strong><span>Respire. O tempo também parou.</span></div>
+              <div class="game-effects" id="gameEffects" aria-hidden="true"></div>
+            </div>
+            <div class="game-footer">
+              <button class="os-button os-button-small" id="gamePause" type="button" hidden>Pausar</button>
+              <p class="mono">TECLADO: TAB PARA O ALVO · ENTER PARA CAPTURAR</p>
+              <p class="game-status" id="gameStatus" role="status" aria-live="polite">O jogo começa apenas quando você pedir.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ CONTATO ═══════════ -->
+      <section class="os-window contact-window app-lavender" id="contato" data-window="contato" aria-labelledby="contactTitle" tabindex="-1">
+        <header class="window-bar" data-drag-handle>
+          <div class="window-controls" aria-label="Controles da janela">
+            <button type="button" data-action="minimize" aria-label="Minimizar contato.mail">−</button>
+            <button type="button" data-action="maximize" aria-label="Maximizar contato.mail" aria-pressed="false">□</button>
+            <button type="button" data-action="close" aria-label="Fechar contato.mail">×</button>
+          </div>
+          <p class="window-title mono">contato.mail</p><span class="window-meta mono">04</span>
+        </header>
+        <div class="window-body">
+          <p class="eyebrow mono">NOVA MENSAGEM</p>
+          <h2 class="contact-title" id="contactTitle">VAMOS<br>CONSTRUIR<br><em>ALGO?</em></h2>
+          <p class="contact-lead">Projetos, ideias e oportunidades — se envolve tecnologia, quero ouvir.</p>
+
+          <div class="contact-empty" id="contactEmpty">
+            <span class="mono">CAIXA DE ENTRADA // EM CONFIGURAÇÃO</span>
+            <p>Os canais públicos de contato ainda não foram adicionados a esta versão. Nenhum link ou endereço fictício será exibido.</p>
+          </div>
+
+          <div class="contact-channels" id="contactChannels">
+            <div class="email-channel" id="emailChannel" hidden>
+              <a class="contact-email mono" id="mailLink" href="mailto:"></a>
+              <button class="os-button" id="copyMail" type="button">Copiar e-mail</button>
+            </div>
+            <div class="social-links">
+              <a class="os-button" id="githubLink" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a>
+              <a class="os-button" id="linkedinLink" href="#" target="_blank" rel="noopener noreferrer" hidden>LinkedIn ↗</a>
+            </div>
+            <p class="copy-status mono" id="copyStatus" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Dock: reabre e minimiza aplicativos -->
+  <nav class="dock requires-js" id="dock" aria-label="Dock de aplicativos">
+    <a class="dock-item app-lime" href="#inicio" data-open="inicio" aria-label="Abrir hello.exe"><span class="dock-icon"><svg aria-hidden="true"><use href="#i-hello"></use></svg></span><span class="dock-label">Início</span><i aria-hidden="true"></i></a>
+    <a class="dock-item app-lavender" href="#sobre" data-open="sobre" aria-label="Abrir sobre.txt"><span class="dock-icon"><svg aria-hidden="true"><use href="#i-user"></use></svg></span><span class="dock-label">Sobre</span><i aria-hidden="true"></i></a>
+    <a class="dock-item app-cyan" href="#projetos" data-open="projetos" aria-label="Abrir projetos"><span class="dock-icon"><svg aria-hidden="true"><use href="#i-folder"></use></svg></span><span class="dock-label">Projetos</span><i aria-hidden="true"></i></a>
+    <a class="dock-item app-coral" href="#stack" data-open="stack" aria-label="Abrir stack.config"><span class="dock-icon"><svg aria-hidden="true"><use href="#i-stack"></use></svg></span><span class="dock-label">Stack</span><i aria-hidden="true"></i></a>
+    <a class="dock-item app-lime" href="#arcade" data-open="arcade" aria-label="Abrir Bug Bash"><span class="dock-icon"><svg aria-hidden="true"><use href="#i-bug"></use></svg></span><span class="dock-label">Arcade</span><i aria-hidden="true"></i></a>
+    <a class="dock-item app-lavender" href="#contato" data-open="contato" aria-label="Abrir contato.mail"><span class="dock-icon"><svg aria-hidden="true"><use href="#i-mail"></use></svg></span><span class="dock-label">Contato</span><i aria-hidden="true"></i></a>
+  </nav>
+
+  <footer class="reading-footer">
+    <p>© 2026 ARTHUR ENZOL</p><p>FEITO À MÃO — HTML · CSS · JS PURO</p><a href="#inicio">Voltar ao topo ↑</a>
+  </footer>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/background.js" defer></script>
+  <script src="js/os.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/game.js" defer></script>
+  <script src="js/mascot.js" defer></script>
+  <script src="js/scroll.js" defer></script>
+</body>
+</html>
